@@ -5,7 +5,7 @@
 
 CinemaTicket este o aplicație web pentru gestionarea biletelor de cinema, dezvoltată în cadrul disciplinei Tehnologii Web de la Universitatea POLITEHNICA București.
 
-Aplicația permite vizualizarea, adăugarea, modificarea stării și ștergerea biletelor, folosind React, Vite și un API REST simulat cu json-server.
+Aplicația permite vizualizarea, adăugarea, modificarea stării și ștergerea biletelor, folosind React, Vite și API-ul REST Express 5 din `../backend`.
 
 În Etapa 8 au fost adăugate navigarea cu React Router, pagina de detalii pentru fiecare bilet, pagina Despre, pagina 404 și stilizarea cu CSS Modules.
 
@@ -21,7 +21,7 @@ Proiectul este dezvoltat progresiv, în etape, fiecare etapă adăugând funcți
 - React Router
 - Vite
 - Node.js și npm
-- json-server 0.17.4
+- Express 5 și cors pentru API. Etapele 6–8 au folosit json-server 0.17.4.
 - Fetch API
 - React Hooks: useState și useEffect
 - Git și GitHub
@@ -60,7 +60,6 @@ frontend/
 │   └── style.css
 ├── .env.example
 ├── .gitignore
-├── db.json
 ├── eslint.config.js
 ├── index.html
 ├── package.json
@@ -79,7 +78,7 @@ Fiecare bilet este reprezentat printr-un obiect JavaScript cu următoarele propr
 
 | Proprietate | Tip | Descriere |
 | --- | --- | --- |
-| id | number sau string | Identificator unic generat de server |
+| id | number | Identificator întreg pozitiv generat de server |
 | titlu | string | Titlul filmului |
 | gata | boolean | false = disponibil, true = vândut |
 | tip | string | standard, vip sau student |
@@ -88,7 +87,7 @@ Fiecare bilet este reprezentat printr-un obiect JavaScript cu următoarele propr
 | loc | string | Locul din sală |
 | proiectie | string | 2D, 3D sau IMAX |
 
-Datele sunt stocate în `db.json`, în colecția `bilete`.
+În Etapa 9, datele sunt stocate în memoria backendului Express și sunt accesibile prin resursa `/bilete`.
 
 ## Etapa 3 – Inițializarea proiectului React cu Vite
 
@@ -660,63 +659,44 @@ Documentația include implementarea rutelor, componentele noi, CSS Modules și t
 
 ---
 
+## Etapa 9 – Conectarea la backendul Express
+
+Express înlocuiește API-ul json-server din etapele 6–8. Scriptul `api`, dependența `json-server` și fișierul `db.json` au fost eliminate din frontend. Componentele folosesc în continuare funcțiile CRUD din `src/api.js`.
+
+Interfața afișează mesajul `error` trimis de backend, de exemplu „Biletul nu există” pe pagina de detalii. Modificările biletelor sunt disponibile după reîncărcarea paginii, până la repornirea backendului.
+
+Vezi [documentația backendului și a testelor](../README.md#stage-9-own-backend).
+
 ## Instalare și rulare locală
 
-### 1. Instalarea dependențelor
-
-Din folderul `frontend`:
+Comenzile au fost verificate cu Node.js 24. Pornește API-ul în primul terminal, din rădăcina proiectului:
 
 ```bash
-npm install
-```
-
-Pentru o instalare curată folosind versiunile din `package-lock.json`:
-
-```bash
+cd backend
 npm ci
-```
-
-### 2. Pornirea serverului API
-
-În primul terminal:
-
-```bash
-npm run api
-```
-
-API-ul va fi disponibil la:
-
-`http://localhost:3001/bilete`
-
-### 3. Pornirea aplicației React
-
-În al doilea terminal:
-
-```bash
 npm run dev
 ```
 
-Aplicația va fi disponibilă, în mod normal, la:
+Pornește React în al doilea terminal, din rădăcina proiectului:
 
-`http://localhost:5173/`
+```bash
+cd frontend
+npm ci
+npm run dev
+```
 
-Ambele servere trebuie să fie pornite.
+Deschide `http://localhost:5173/`. Frontendul folosește implicit `http://localhost:3001`. Pentru o altă adresă a API-ului, setează `VITE_API_URL` în `frontend/.env`, după modelul din [`.env.example`](.env.example). Dacă se schimbă originea frontendului, setează `CORS_ORIGIN` în `backend/.env`.
 
-### 4. Verificarea build-ului
+### Verificarea build-ului și a codului
+
+Din `frontend/`:
 
 ```bash
 npm run build
-```
-
-Comanda generează versiunea de producție în folderul `dist/`.
-
-### 5. Verificarea ESLint
-
-```bash
 npm run lint
 ```
 
-Comanda verifică problemele de cod conform configurației ESLint.
+`npm run build` generează versiunea de producție în folderul `dist/`. `npm run lint` verifică sursele cu ESLint.
 
 ## Documentația AI
 
@@ -730,6 +710,8 @@ Pentru Etapa 8:
 
 `../ai-log/etapa-08.md`
 
+Pentru Etapa 9, vezi [jurnalul de implementare și testare](../ai-log/etapa-09.md).
+
 ## Status proiect
 
 - [x] Etapa 3 – React și Vite.
@@ -738,6 +720,7 @@ Pentru Etapa 8:
 - [x] Etapa 6 – Date încărcate din API.
 - [x] Etapa 7 – Formular controlat, validare și CRUD cu persistență.
 - [x] Etapa 8 – Rutare, pagină de detaliu și CSS Modules.
+- [x] Etapa 9 – Integrare cu backendul Express 5.
 
 ## Repository GitHub
 

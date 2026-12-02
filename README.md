@@ -8,6 +8,8 @@ The application started as a static HTML/CSS mockup, continued with JavaScript d
 
 Stage 6 introduced a REST API using `json-server`. Stage 7 added a controlled form, validation and persistent CRUD operations. Stage 8 added React Router navigation, a ticket-detail page and CSS Modules.
 
+Stage 9 replaced the mock API with a Node.js and Express 5 backend.
+
 ## Data model
 
 The current ticket objects use the following fields:
@@ -54,7 +56,7 @@ In Stage 6, two additional tickets were introduced:
 
 The initial Stage 6 API dataset therefore contained **5 tickets, of which 3 were available**.
 
-From Stage 7 onward, users can modify the dataset through the application, so the current ticket count depends on the saved server data.
+Stage 7 stored changes in `frontend/db.json`. Stage 9 migrated the seven local tickets to the Express seed data, including Titanic and Barbie and the updated availability of Inception. A fresh server starts with seven tickets, six of which are available.
 
 ## Project structure
 
@@ -77,7 +79,31 @@ CinemaTicket/
 │   ├── etapa-06.md
 
 │   ├── etapa-07.md
-│   └── etapa-08.md
+│   ├── etapa-08.md
+
+│   └── etapa-09.md
+
+├── backend/
+
+│   ├── src/
+
+│   │   ├── routes/bilete.js
+
+│   │   ├── app.js
+
+│   │   ├── server.js
+
+│   │   └── validation.js
+
+│   ├── test/bilete.test.js
+
+│   ├── .env.example
+
+│   ├── .gitignore
+
+│   ├── package.json
+
+│   └── package-lock.json
 
 ├── frontend/
 
@@ -100,8 +126,6 @@ CinemaTicket/
 │   │   └── main.jsx
 
 │   ├── .env.example
-
-│   ├── db.json
 
 │   ├── index.html
 
@@ -409,13 +433,13 @@ The API was implemented using `json-server@0.17.4`.
 
 ### API configuration
 
-The server runs on port `3001`.
+The mock server ran on port `3001`.
 
 Endpoint:
 
 `http://localhost:3001/bilete`
 
-The `frontend/package.json` file includes:
+The Stage 6 `frontend/package.json` included this command:
 
 ```json
 
@@ -987,6 +1011,49 @@ AI documentation: [`ai-log/etapa-08.md`](ai-log/etapa-08.md).
 
 The Stage 8 verification checklist (S8-R1 to S8-R8), permanent source links and commit IDs will be added in a separate second commit, after the implementation commit is published. No unverified commit links are included here.
 
+## Stage 9: own backend
+
+The Express 5 API replaces the `json-server` mock used in Stages 6–8. The active frontend installation uses the same REST paths and reads the server's `error` message when a request fails.
+
+- [`app.js`](backend/src/app.js) configures CORS and `express.json()`, mounts the ticket router and handles unknown routes and errors. It exports the Express app for testing.
+- [`server.js`](backend/src/server.js) loads the optional backend `.env`, validates the port and starts the HTTP listener.
+- [`routes/bilete.js`](backend/src/routes/bilete.js) implements CRUD over a JavaScript array and assigns IDs on the server.
+- [`validation.js`](backend/src/validation.js) checks request bodies and IDs.
+
+| Method | Path | Success | Result |
+| --- | --- | --- | --- |
+| GET | `/health` | 200 | `{"status":"ok"}` |
+| GET | `/bilete` | 200 | All tickets |
+| GET | `/bilete/:id` | 200 | One ticket |
+| POST | `/bilete` | 201 | Created ticket with a server-generated ID |
+| PATCH | `/bilete/:id` | 200 | Partially updated ticket |
+| DELETE | `/bilete/:id` | 204 | Empty response body |
+
+POST requires a trimmed title of 1–100 characters, a valid ticket type, a hall from 1 to 20, a time in `HH:MM`, a seat such as `A12` and a supported projection type. The hall accepts a number or a decimal digit string and is returned as a number. Seat letters are normalized to uppercase. `gata` defaults to `false` on POST and must be a boolean when supplied. PATCH validates only the supplied fields. Both writes use an explicit list of allowed properties and ignore any client-supplied ID.
+
+Errors use the JSON shape `{"error":"..."}`. Invalid fields, IDs and malformed JSON return 400. A missing ticket or route returns 404. Unexpected server errors return 500 with a generic message, with details logged on the server.
+
+The frontend runs at `http://localhost:5173`, the default origin allowed by CORS. Set `CORS_ORIGIN` to the exact frontend origin when using a different host or port. The backend defaults to port `3001`. Copy [`backend/.env.example`](backend/.env.example) to `backend/.env` to configure the backend, and set `VITE_API_URL` using [`frontend/.env.example`](frontend/.env.example) if the API address changes.
+
+Ticket changes survive a browser refresh while Express is running. Restarting Express restores the original array and resets generated IDs to the next value after the largest seed ID. Stage 10 will move storage to MariaDB for persistence across restarts.
+
+Run the [independent HTTP tests](backend/test/bilete.test.js) from the project root:
+
+```bash
+cd backend
+npm ci
+npm test
+```
+
+With the API running, use these smoke checks in Windows PowerShell:
+
+```powershell
+curl.exe -i http://localhost:3001/health
+curl.exe -i -H "Origin: http://localhost:5173" http://localhost:3001/bilete
+```
+
+All 10 HTTP tests passed. The frontend build and lint checks also passed. In Chrome, the ticket list, form, CRUD, refresh, details and navigation worked with Express, with zero CORS errors. See the [Stage 9 AI log](ai-log/etapa-09.md) for the recorded results. The final checklist with commit permalinks will be added after manual publication of the implementation commit.
+
 ## Technologies used
 
 - React Router.
@@ -1013,7 +1080,7 @@ The Stage 8 verification checklist (S8-R1 to S8-R8), permanent source links and 
 
 - Fetch API.
 
-- json-server 0.17.4.
+- Express 5 and cors. Stages 6–8 used json-server 0.17.4.
 
 - Git and GitHub.
 
@@ -1025,67 +1092,36 @@ Open `mockup/index.html` using Live Server or directly in the browser.
 
 Use the browser developer tools to inspect the JavaScript console tests.
 
-### Stages 3–8: React application
+### Current application
 
-Open a terminal in the project root and execute:
-
-```bash
-
-cd frontend
-
-npm install
-
-```
-
-For a clean installation based on `package-lock.json`, use:
+These commands were verified with Node.js 24. Start the API in the first terminal from the project root:
 
 ```bash
-
+cd backend
 npm ci
-
-```
-
-### Start the API
-
-In the first terminal:
-
-```bash
-
-npm run api
-
-```
-
-API endpoint:
-
-`http://localhost:3001/bilete`
-
-### Start the React frontend
-
-In a second terminal, from the `frontend` directory:
-
-```bash
-
 npm run dev
-
 ```
 
-Open the local address displayed by Vite, usually:
+The API is available at `http://localhost:3001/bilete`. Use `npm start` in the same directory to run the backend without watch mode.
 
-`http://localhost:5173/`
+Start the React frontend in a second terminal from the project root:
 
-Both servers must be running for the application to communicate with the local API.
+```bash
+cd frontend
+npm ci
+npm run dev
+```
 
-### Production build
+Open `http://localhost:5173/` while both processes are running.
+
+### Frontend checks
 
 From the `frontend` directory:
 
 ```bash
-
 npm run build
-
+npm run lint
 ```
-
-The Stage 7 production build was completed successfully using Vite 8.3.4.
 
 Generated directories such as `node_modules/` and `dist/` should not be committed.
 
@@ -1110,8 +1146,9 @@ Generated directories such as `node_modules/` and `dist/` should not be committe
 | ChatGPT | Controlled forms, validation, HTTP CRUD operations, persistence, `tw.json` and test selectors in Stage 7 |
 
 | ChatGPT | React Router routes, shared layout, dynamic details, CSS Modules and manual verification in Stage 8 |
+| Codex | Express API, validation, migration of the local seed data, HTTP tests, browser verification and documentation in Stage 9 |
 
-AI assistance is documented in the files `ai-log/etapa-01.md` through `ai-log/etapa-08.md`.
+AI assistance is documented in the files `ai-log/etapa-01.md` through `ai-log/etapa-09.md`.
 
 ## Project status
 
@@ -1130,6 +1167,10 @@ AI assistance is documented in the files `ai-log/etapa-01.md` through `ai-log/et
 - [x] Stage 7: Form, validation and persistent CRUD.
 
 - [x] Stage 8: Routing and detail page.
+
+- [x] Stage 9: Own backend with Express.
+
+- [ ] Stage 10: MariaDB persistence.
 
 ## Repository
 

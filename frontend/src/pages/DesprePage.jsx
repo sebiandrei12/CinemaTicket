@@ -33,7 +33,7 @@ export default function DesprePage() {
                     <li>Vite – dezvoltare și compilare</li>
                     <li>React Router – navigare între pagini</li>
                     <li>CSS Modules – stilizare pe componente</li>
-                    <li>JSON Server – API pentru bilete</li>
+                    <li>Node.js și Express 5 – API pentru bilete</li>
                     <li>Fetch API – comunicare cu serverul</li>
                 </ul>
 
