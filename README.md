@@ -1206,3 +1206,19 @@ The verification checklist is maintained in a separate commit:
 AI documentation:
 
 [ai-log/etapa-08.md](ai-log/etapa-08.md)
+
+
+
+---
+
+## Stage 9: Verification Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+| --- | --- | --- | --- |
+| S9-R1 | Express backend starts on port 3001 | [package.json](https://github.com/sebiandrei12/CinemaTicket/blob/e1e65f1fea11e9b1a087c28ef49423e667ed3c31/backend/package.json#L6-L10), [server.js](https://github.com/sebiandrei12/CinemaTicket/blob/e1e65f1fea11e9b1a087c28ef49423e667ed3c31/backend/src/server.js#L9-L20) | Run `npm ci` and `npm start` in `backend/`; check `/health` returns 200 |
+| S9-R2 | All five REST routes return correct HTTP codes | [routes/bilete.js](https://github.com/sebiandrei12/CinemaTicket/blob/e1e65f1fea11e9b1a087c28ef49423e667ed3c31/backend/src/routes/bilete.js#L17-L62) | Test GET, POST, PATCH and DELETE; expect 200, 201, 200, 204 and 404 after deletion |
+| S9-R3 | Invalid data returns HTTP 400 and a clear error | [validation.js](https://github.com/sebiandrei12/CinemaTicket/blob/e1e65f1fea11e9b1a087c28ef49423e667ed3c31/backend/src/validation.js#L13-L80) | POST `{}` and `{"titlu":""}`; expect HTTP 400 with JSON `error` |
+| S9-R4 | React works with Express, without json-server | [frontend/package.json](https://github.com/sebiandrei12/CinemaTicket/blob/e1e65f1fea11e9b1a087c28ef49423e667ed3c31/frontend/package.json#L6-L28), [api.js](https://github.com/sebiandrei12/CinemaTicket/blob/e1e65f1fea11e9b1a087c28ef49423e667ed3c31/frontend/src/api.js#L3-L18) | Start Express and React; test CRUD and refresh; verify json-server and db.json are removed |
+| S9-R5 | CORS is correctly configured | [app.js](https://github.com/sebiandrei12/CinemaTicket/blob/e1e65f1fea11e9b1a087c28ef49423e667ed3c31/backend/src/app.js#L8-L19) | Open localhost:5173, check console and Access-Control-Allow-Origin header |
+| S9-R6 | README Stage 9 section and AI log exist | [README.md](https://github.com/sebiandrei12/CinemaTicket/blob/e1e65f1fea11e9b1a087c28ef49423e667ed3c31/README.md), [etapa-09.md](https://github.com/sebiandrei12/CinemaTicket/blob/e1e65f1fea11e9b1a087c28ef49423e667ed3c31/ai-log/etapa-09.md) | Read the documentation and AI log |
+| S9-R7 | Stage 9 implementation commit published | [Stage 9 implementation](https://github.com/sebiandrei12/CinemaTicket/commit/e1e65f1fea11e9b1a087c28ef49423e667ed3c31) | Verify the commit on GitHub |
