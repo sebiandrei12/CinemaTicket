@@ -712,6 +712,10 @@ Pentru Etapa 8:
 
 Pentru Etapa 9, vezi [jurnalul de implementare și testare](../ai-log/etapa-09.md).
 
+## Etapa 10 - MariaDB și CRUD complet
+
+Frontendul încarcă biletele și categoriile din backendul Express. `BiletForm` este reutilizat pentru POST și PATCH. Pagina de detalii afișează categoria și data, oferă butoanele `detail-edit` și `detail-delete`, confirmă ștergerea și revine la listă după succes.
+
 ## Status proiect
 
 - [x] Etapa 3 – React și Vite.

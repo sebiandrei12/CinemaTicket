@@ -10,6 +10,12 @@ Stage 6 introduced a REST API using `json-server`. Stage 7 added a controlled fo
 
 Stage 9 replaced the mock API with a Node.js and Express 5 backend.
 
+## Stage 10: MariaDB and full CRUD
+
+Etapa 10 mută persistența în MariaDB 11.4, pornită prin `docker compose up -d`. Schema din `database/schema.sql` conține tabelele `users`, `categorii` și `bilete`, relațiile cerute și seed-ul celor șapte bilete istorice. Backendul folosește un pool `mysql2/promise`, utilizatorul demonstrativ cu ID 1, interogări parametrizate și `LEFT JOIN` pentru numele categoriei. Endpointul `GET /categorii` alimentează selectorul din formular.
+
+Formularul React este reutilizabil pentru adăugare și editare. Pagina de detalii permite editarea, anularea și ștergerea cu confirmare. Datele persistă în volumul Docker `db_data`. Configurația se copiază din `.env.example` în `.env` și din `backend/.env.example` în `backend/.env`. Verificările locale sunt documentate în `ai-log/etapa-10.md`. Publicarea GitHub rămâne manuală.
+
 ## Data model
 
 The current ticket objects use the following fields:

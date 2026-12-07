@@ -51,3 +51,7 @@ export function deleteBilet(id) {
         method: "DELETE"
     });
 }
+
+export function fetchCategorii() {
+    return request("/categorii");
+}

@@ -14,6 +14,16 @@ if (!/^\d+$/.test(portText) || !Number.isInteger(port) || port < 1 || port > 655
 
 // Configurația din .env trebuie încărcată înaintea inițializării CORS.
 const { default: app } = await import("./app.js");
+const { verificaBazaDeDate, pool } = await import("./db.js");
+
+try {
+    await verificaBazaDeDate();
+    console.log("Conexiunea la MariaDB este disponibilă.");
+} catch (err) {
+    console.error("MariaDB nu este disponibilă.", err.message);
+    await pool.end();
+    process.exit(1);
+}
 
 app.listen(port, (err) => {
     if (err) throw err;

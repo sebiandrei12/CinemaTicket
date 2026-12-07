@@ -1,70 +1,73 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, valideazaBilet } from "../validation.js";
 
-const BILETE_INITIALE = [
-    { id: 1, titlu: "Avatar", gata: false, tip: "standard", sala: 4, ora: "19:30", loc: "A12", proiectie: "2D" },
-    { id: 2, titlu: "Oppenheimer", gata: true, tip: "vip", sala: 2, ora: "21:00", loc: "B07", proiectie: "IMAX" },
-    { id: 3, titlu: "Dune: Part Two", gata: false, tip: "student", sala: 1, ora: "18:00", loc: "C15", proiectie: "3D" },
-    { id: 4, titlu: "Interstellar", gata: false, tip: "standard", sala: 3, ora: "20:00", loc: "D08", proiectie: "IMAX" },
-    { id: 5, titlu: "Inception", gata: false, tip: "vip", sala: 5, ora: "22:00", loc: "E10", proiectie: "2D" },
-    { id: 6, titlu: "Titanic", gata: false, tip: "vip", sala: 1, ora: "14:03", loc: "A12", proiectie: "3D" },
-    { id: 7, titlu: "Barbie", gata: false, tip: "student", sala: 4, ora: "19:00", loc: "A13", proiectie: "IMAX" }
-];
+const DEMO_USER_ID = 1;
+const SELECT_BILET = `SELECT b.id, b.user_id, b.categorie_id, b.titlu, b.gata, b.tip,
+    b.sala, TIME_FORMAT(b.ora, '%H:%i') AS ora, b.loc, b.proiectie,
+    b.created_at, c.nume AS categorie_nume
+    FROM bilete b LEFT JOIN categorii c ON c.id = b.categorie_id`;
+
+function normalize(row) {
+    return { ...row, gata: Boolean(row.gata), sala: Number(row.sala) };
+}
+
+async function findBilet(id) {
+    const [rows] = await pool.query(`${SELECT_BILET} WHERE b.id = ? AND b.user_id = ?`, [id, DEMO_USER_ID]);
+    return rows[0] ? normalize(rows[0]) : null;
+}
 
 export default function createBileteRouter() {
     const router = Router();
-    const bilete = BILETE_INITIALE.map((bilet) => ({ ...bilet }));
-    let nextId = Math.max(0, ...bilete.map((bilet) => bilet.id)) + 1;
-
     router.param("id", (req, res, next, value) => {
         const id = parseId(value);
-        if (id === null) {
-            return res.status(400).json({ error: "ID invalid" });
-        }
-
-        const index = bilete.findIndex((bilet) => bilet.id === id);
-        if (index === -1) {
-            return res.status(404).json({ error: "Biletul nu există" });
-        }
-
-        res.locals.indexBilet = index;
+        if (id === null) return res.status(400).json({ error: "ID invalid" });
+        res.locals.biletId = id;
         next();
     });
-
-    router.get("/", (req, res) => {
-        res.json(bilete);
+    router.get("/", async (req, res, next) => {
+        try {
+            const [rows] = await pool.query(`${SELECT_BILET} WHERE b.user_id = ? ORDER BY b.gata ASC, b.created_at DESC, b.id DESC`, [DEMO_USER_ID]);
+            res.json(rows.map(normalize));
+        } catch (err) { next(err); }
     });
-
-    router.get("/:id", (req, res) => {
-        res.json(bilete[res.locals.indexBilet]);
+    router.get("/:id", async (req, res, next) => {
+        try {
+            const bilet = await findBilet(res.locals.biletId);
+            if (!bilet) return res.status(404).json({ error: "Biletul nu există" });
+            res.json(bilet);
+        } catch (err) { next(err); }
     });
-
-    router.post("/", (req, res) => {
+    router.post("/", async (req, res, next) => {
         const { erori, date } = valideazaBilet(req.body ?? {});
-        if (erori.length > 0) {
-            return res.status(400).json({ error: erori.join(". ") });
-        }
-
-        const bilet = { id: nextId++, ...date };
-        bilete.push(bilet);
-        res.status(201).json(bilet);
+        if (erori.length) return res.status(400).json({ error: erori.join(". ") });
+        try {
+            const [result] = await pool.execute(
+                "INSERT INTO bilete (user_id, categorie_id, titlu, gata, tip, sala, ora, loc, proiectie) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                [DEMO_USER_ID, date.categorie_id, date.titlu, date.gata, date.tip, date.sala, date.ora, date.loc, date.proiectie]
+            );
+            res.status(201).json(await findBilet(result.insertId));
+        } catch (err) { next(err); }
     });
-
-    router.patch("/:id", (req, res) => {
+    router.patch("/:id", async (req, res, next) => {
         const { erori, date } = valideazaBilet(req.body ?? {}, { partial: true });
-        if (erori.length > 0) {
-            return res.status(400).json({ error: erori.join(". ") });
-        }
-
-        const index = res.locals.indexBilet;
-        bilete[index] = { ...bilete[index], ...date };
-        res.json(bilete[index]);
+        if (erori.length) return res.status(400).json({ error: erori.join(". ") });
+        const columns = ["titlu", "gata", "tip", "sala", "ora", "loc", "proiectie", "categorie_id"];
+        const fields = columns.filter((column) => Object.hasOwn(date, column));
+        if (!fields.length) return res.status(400).json({ error: "Nimic de actualizat" });
+        try {
+            const values = fields.map((field) => date[field]);
+            const [result] = await pool.execute(`UPDATE bilete SET ${fields.map((field) => `${field} = ?`).join(", ")} WHERE id = ? AND user_id = ?`, [...values, res.locals.biletId, DEMO_USER_ID]);
+            if (!result.affectedRows) return res.status(404).json({ error: "Biletul nu există" });
+            res.json(await findBilet(res.locals.biletId));
+        } catch (err) { next(err); }
     });
-
-    router.delete("/:id", (req, res) => {
-        bilete.splice(res.locals.indexBilet, 1);
-        res.status(204).end();
+    router.delete("/:id", async (req, res, next) => {
+        try {
+            const [result] = await pool.execute("DELETE FROM bilete WHERE id = ? AND user_id = ?", [res.locals.biletId, DEMO_USER_ID]);
+            if (!result.affectedRows) return res.status(404).json({ error: "Biletul nu există" });
+            res.status(204).end();
+        } catch (err) { next(err); }
     });
-
     return router;
 }

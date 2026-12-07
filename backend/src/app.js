@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import createBileteRouter from "./routes/bilete.js";
+import createCategoriiRouter from "./routes/categorii.js";
 
 export function createApp() {
     const app = express();
@@ -15,6 +16,7 @@ export function createApp() {
     });
 
     app.use("/bilete", createBileteRouter());
+    app.use("/categorii", createCategoriiRouter());
 
     app.use((req, res) => {
         res.status(404).json({ error: "Ruta nu există" });
@@ -33,6 +35,9 @@ export function createApp() {
         }
         if (err.status === 413) {
             return res.status(413).json({ error: "Corpul cererii este prea mare" });
+        }
+        if (err.code === "ER_NO_REFERENCED_ROW_2") {
+            return res.status(400).json({ error: "Categoria nu există" });
         }
         if (err.status === 415) {
             return res.status(415).json({ error: "Codificarea corpului cererii nu este acceptată" });

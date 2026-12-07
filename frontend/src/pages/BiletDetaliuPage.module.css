@@ -64,6 +64,10 @@
     padding: 0 20px;
 }
 
+.card button {
+    margin: 8px 8px 0 0;
+}
+
 @media (max-width: 600px) {
     .container {
         margin: 20px auto;

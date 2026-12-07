@@ -85,5 +85,17 @@ export function valideazaBilet(body, { partial = false } = {}) {
         date.gata = false;
     }
 
+    if (Object.hasOwn(body, "categorie_id")) {
+        if (body.categorie_id === null || body.categorie_id === "") {
+            date.categorie_id = null;
+        } else if (parseId(body.categorie_id) !== null) {
+            date.categorie_id = parseId(body.categorie_id);
+        } else {
+            erori.push("Categoria trebuie să fie un identificator întreg pozitiv sau null");
+        }
+    } else if (!partial) {
+        date.categorie_id = null;
+    }
+
     return { erori, date };
 }
