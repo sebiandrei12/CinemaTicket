@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import createBileteRouter from "./routes/bilete.js";
 import createCategoriiRouter from "./routes/categorii.js";
+import createAuthRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 export function createApp() {
     const app = express();
@@ -15,8 +17,9 @@ export function createApp() {
         res.json({ status: "ok" });
     });
 
-    app.use("/bilete", createBileteRouter());
+    app.use("/auth", createAuthRouter());
     app.use("/categorii", createCategoriiRouter());
+    app.use("/bilete", requireAuth, createBileteRouter());
 
     app.use((req, res) => {
         res.status(404).json({ error: "Ruta nu există" });

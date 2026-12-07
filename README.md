@@ -30,6 +30,14 @@ Formularul React este reutilizabil pentru adăugare și editare. Pagina de detal
 | S10-R8 - README și jurnal AI | IMPLEMENTAT | [ai-log/etapa-10.md](https://github.com/sebiandrei12/CinemaTicket/blob/b0a7a40/ai-log/etapa-10.md) |
 | S10-R9 - Publicare GitHub | PENDING | Publicarea implementării a fost făcută în `b0a7a40`; checklistul se publică separat |
 
+## Stage 11: authentication
+
+Etapa 11 adaugă conturi CinemaTicket, înregistrare, login și logout. Backendul folosește `bcryptjs` cu cost 10 pentru parole și `jsonwebtoken` pentru tokenuri HS256. Secretul `JWT_SECRET` este obligatoriu, are minimum 32 de caractere și este păstrat numai în `backend/.env`, exclus prin `.gitignore`. Rutele publice sunt `POST /auth/register`, `POST /auth/login` și `GET /health`. `GET /auth/me` și toate operațiile `/bilete` folosesc middleware-ul `requireAuth`.
+
+Proprietatea biletelor este determinată exclusiv de `req.user.id` extras din token. Fiecare utilizator vede și modifică numai propriile bilete. Accesul la biletul altui utilizator răspunde cu 404. Frontendul păstrează tokenul în `localStorage` sub cheia `cinematicket_token`, validează sesiunea prin `/auth/me`, folosește `AuthContext` și `ProtectedRoute`, iar Layout afișează utilizatorul și butonul de logout. Login și Register păstrează designul CinemaTicket și rutele publice `/login`, `/register`, `/despre`.
+
+Pentru pornire, configurează `backend/.env` după `backend/.env.example`, pornește `docker compose up -d`, apoi rulează backendul și frontendul ca în etapele anterioare. Verificările efectuate sunt documentate în `ai-log/etapa-11.md`. Etapa 11 este implementată local, iar publicarea GitHub rămâne `PENDING - publicare manuală`.
+
 ## Data model
 
 The current ticket objects use the following fields:

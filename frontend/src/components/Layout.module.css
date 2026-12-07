@@ -52,6 +52,9 @@
     border-color: #ffffff;
 }
 
+.userName { color: #fff; font-weight: 600; padding: 9px 4px; }
+.logout { padding: 9px 18px; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; background: transparent; color: #fff; cursor: pointer; font-weight: 600; }
+
 .themeToggle {
     position: absolute;
     top: 12px;

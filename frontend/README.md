@@ -716,6 +716,10 @@ Pentru Etapa 9, vezi [jurnalul de implementare și testare](../ai-log/etapa-09.m
 
 Frontendul încarcă biletele și categoriile din backendul Express. `BiletForm` este reutilizat pentru POST și PATCH. Pagina de detalii afișează categoria și data, oferă butoanele `detail-edit` și `detail-delete`, confirmă ștergerea și revine la listă după succes.
 
+## Etapa 11 - Autentificare JWT
+
+`AuthProvider` restaurează sesiunea cu `/auth/me`, `ProtectedRoute` protejează lista și detaliile, iar paginile Login și Register folosesc rutele `/auth/login` și `/auth/register`. Tokenul este transmis automat de `src/api.js` și este eliminat la răspunsuri 401. Layout afișează utilizatorul autentificat și butonul `data-testid="logout"`.
+
 ## Status proiect
 
 - [x] Etapa 3 – React și Vite.

@@ -1,6 +1,7 @@
 
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/auth-context.js";
 import styles from "./Layout.module.css";
 
 // Detectează tema inițială a sistemului
@@ -19,6 +20,7 @@ function navClass({ isActive }) {
 
 export default function Layout() {
     const [tema, setTema] = useState(temaInitiala);
+    const { user, logout } = useAuth(); const navigate = useNavigate();
 
     // Schimbarea temei luminoase / întunecate
     function handleTema() {
@@ -54,13 +56,13 @@ export default function Layout() {
                     data-testid="nav"
                     aria-label="Navigare principală"
                 >
-                    <NavLink
+                    {user && <NavLink
                         to="/"
                         end
                         className={navClass}
                     >
                         Bilete
-                    </NavLink>
+                    </NavLink>}
 
                     <NavLink
                         to="/despre"
@@ -68,6 +70,7 @@ export default function Layout() {
                     >
                         Despre
                     </NavLink>
+                    {user ? <><span className={styles.userName}>{user.nume}</span><button type="button" className={styles.logout} onClick={() => { logout(); navigate("/login"); }} data-testid="logout">Ieșire</button></> : <><NavLink to="/login" className={navClass}>Autentificare</NavLink><NavLink to="/register" className={navClass}>Cont nou</NavLink></>}
                 </nav>
             </header>
 
