@@ -16,6 +16,20 @@ Etapa 10 mută persistența în MariaDB 11.4, pornită prin `docker compose up -
 
 Formularul React este reutilizabil pentru adăugare și editare. Pagina de detalii permite editarea, anularea și ștergerea cu confirmare. Datele persistă în volumul Docker `db_data`. Configurația se copiază din `.env.example` în `.env` și din `backend/.env.example` în `backend/.env`. Verificările locale sunt documentate în `ai-log/etapa-10.md`. Publicarea GitHub rămâne manuală.
 
+### Stage 10 verification checklist
+
+| Cerință | Stare | Dovadă |
+| --- | --- | --- |
+| S10-R1 - Schema relațională | NEVERIFICAT | [schema.sql](https://github.com/sebiandrei12/CinemaTicket/blob/b0a7a40/database/schema.sql) |
+| S10-R2 - Persistență | NEVERIFICAT | [docker-compose.yml](https://github.com/sebiandrei12/CinemaTicket/blob/b0a7a40/docker-compose.yml) |
+| S10-R3 - Categorii și LEFT JOIN | IMPLEMENTAT LOCAL | [rutele backend](https://github.com/sebiandrei12/CinemaTicket/blob/b0a7a40/backend/src/routes/bilete.js) |
+| S10-R4 - CRUD din interfață | IMPLEMENTAT LOCAL | [pagina de detalii](https://github.com/sebiandrei12/CinemaTicket/blob/b0a7a40/frontend/src/pages/BiletDetaliuPage.jsx) |
+| S10-R5 - SQL parametrizat | IMPLEMENTAT LOCAL | [rutele backend](https://github.com/sebiandrei12/CinemaTicket/blob/b0a7a40/backend/src/routes/bilete.js) |
+| S10-R6 - Configurație securizată | IMPLEMENTAT | [.gitignore](https://github.com/sebiandrei12/CinemaTicket/blob/b0a7a40/.gitignore) |
+| S10-R7 - Docker și resetare | NEVERIFICAT | [docker-compose.yml](https://github.com/sebiandrei12/CinemaTicket/blob/b0a7a40/docker-compose.yml) |
+| S10-R8 - README și jurnal AI | IMPLEMENTAT | [ai-log/etapa-10.md](https://github.com/sebiandrei12/CinemaTicket/blob/b0a7a40/ai-log/etapa-10.md) |
+| S10-R9 - Publicare GitHub | PENDING | Publicarea implementării a fost făcută în `b0a7a40`; checklistul se publică separat |
+
 ## Data model
 
 The current ticket objects use the following fields:
