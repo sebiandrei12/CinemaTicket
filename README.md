@@ -38,6 +38,20 @@ Proprietatea biletelor este determinată exclusiv de `req.user.id` extras din to
 
 Pentru pornire, configurează `backend/.env` după `backend/.env.example`, pornește `docker compose up -d`, apoi rulează backendul și frontendul ca în etapele anterioare. Verificările efectuate sunt documentate în `ai-log/etapa-11.md`. Etapa 11 este implementată local, iar publicarea GitHub rămâne `PENDING - publicare manuală`.
 
+### Stage 11 verification checklist
+
+| Cerință | Stare | Dovadă |
+| --- | --- | --- |
+| S11-R1 - Register și bcrypt | PASS | [auth routes](https://github.com/sebiandrei12/CinemaTicket/blob/cd8c236/backend/src/routes/auth.js) |
+| S11-R2 - Login invalid | PASS | [auth routes](https://github.com/sebiandrei12/CinemaTicket/blob/cd8c236/backend/src/routes/auth.js) |
+| S11-R3 - Rute protejate | PASS | [requireAuth](https://github.com/sebiandrei12/CinemaTicket/blob/cd8c236/backend/src/middleware/auth.js) |
+| S11-R4 - Date separate | PASS | [bilete routes](https://github.com/sebiandrei12/CinemaTicket/blob/cd8c236/backend/src/routes/bilete.js) |
+| S11-R5 - Protecția biletelor altui utilizator | PASS | [bilete routes](https://github.com/sebiandrei12/CinemaTicket/blob/cd8c236/backend/src/routes/bilete.js) |
+| S11-R6 - `user_id` din token | PASS | [bilete routes](https://github.com/sebiandrei12/CinemaTicket/blob/cd8c236/backend/src/routes/bilete.js) |
+| S11-R7 - Sesiune și logout | IMPLEMENTAT LOCAL | [AuthContext și Layout](https://github.com/sebiandrei12/CinemaTicket/blob/cd8c236/frontend/src/auth/AuthContext.jsx) |
+| S11-R8 - README și AI Log | PASS | [AI log](https://github.com/sebiandrei12/CinemaTicket/blob/cd8c236/ai-log/etapa-11.md) |
+| S11-R9 - Publicare GitHub | PENDING | Checklistul se publică în al doilea commit |
+
 ## Data model
 
 The current ticket objects use the following fields:
